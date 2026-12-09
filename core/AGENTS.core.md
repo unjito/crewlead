@@ -51,7 +51,8 @@ the issue, the plan, the branch and the PR.
   A `<placeholder>` in it (`<app-dir>`, `<module>`, …) is filled by the plan
   with the part the change touches; run the plan's command, never the bare
   one, and never drop the placeholder to run everything.
-- In a UI test: write to a database, start, stop or reset one (Supabase included), use a real customer's data or login, or put real data in a screenshot.
+- In a UI test: write to or start/stop a database (Supabase included), or use real customer data, even in a screenshot.
+- Run `gh pr ready`, unless you are the reviewer giving a PASS.
 - `git stash`, `git add -A` / `git add .`, or `git commit -a`. Stage the paths you
   changed by name. Changes you did not make in the working tree are not yours:
   leave them, or stop and ask.

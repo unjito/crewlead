@@ -1,6 +1,20 @@
 # Changelog
 
 ## 0.5.7
+- **A ready PR needs a verdict.** GitHub Free has no branch protection, and a
+  `ai:*` label does not stop a merge, so the only gate was the PR being a draft.
+  Now the guard fails (red beside the merge button) for an `ai/*` PR that is
+  not a draft and has no `<!-- crewlead:review … sha=<sha7> -->` comment saying
+  `**Verdict:** PASS` for its current head commit — and, when the plan has
+  `needed: yes` under `### UI test`, no tester PASS for it either. Only
+  comments by the owner, members and collaborators count. A new commit makes
+  an earlier PASS stale. The review marker now carries `sha=<sha7>` like the
+  test marker; the guard also runs when a PR is marked ready or back to draft.
+  GitHub only for now (the GitLab job is unchanged).
+- The implementor checks that its PR really is a draft, never runs
+  `gh pr ready`, and makes a ready PR a draft again before pushing to it; the
+  reviewer marks it ready only after posting the PASS, and back to draft on
+  CHANGES REQUESTED. rules: only the reviewer, on a PASS, marks a PR ready.
 - The tester picks a free port and exports `PORT` before it runs
   `commands.preview`, so a command like `npm run dev -- --port $PORT
   --strictPort` starts.
