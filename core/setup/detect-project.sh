@@ -348,6 +348,9 @@ commands:
   test_local: $(yaml_value "$test_local")
   test_full: $(yaml_value "$test_full")
   build: $(yaml_value "$build")
+  # Starts the app for the UI tester, in the issue's worktree, on a free port
+  # (e.g. 'pnpm dev --port 3100'). Empty = no UI tester for this project.
+  preview: ''
 
 # Starts CI on a pushed branch without a PR, for tests that only CI may run
 # (not covered by test_local): the plan's red step pushes the tests alone and
@@ -392,6 +395,7 @@ agents:
   planner: claude
   implementor: codex
   reviewer: claude
+  tester: claude        # UI changes only; fresh context, like the reviewer
 
 # How agents pass the turn to each other (rules.md §2 Handoffs): auto (Herdr
 # when it is running, otherwise the person pastes a short message), herdr, or

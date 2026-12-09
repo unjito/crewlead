@@ -62,8 +62,13 @@ per area; otherwise read it yourself.
 - `agents`: ask which coding agents the team has (Claude Code, Codex, Cursor,
   …) and propose who plays each role. Both Claude and Codex → planner and
   reviewer `claude`, implementor `codex`. Only one → that one everywhere, each
-  role in its own session. Use Herdr's names (`herdr agent start --help`
+  role in its own session (the tester is `claude` too). Use Herdr's names (`herdr agent start --help`
   lists them).
+- `commands.preview`: how to start the app locally for the UI tester (its dev
+  server, on `$PORT`). Leave it empty if the project has no UI or the person
+  does not want UI tests; then no issue gets a tester. Also note in `tech.md`
+  where UI test data may come from (a read-only local API, or browser
+  fixtures) and that tests never write to a database.
 - `design`: ask **"Do you have your own designs (Figma or similar) the UI must
   follow?"** No, or not sure → `design: none`: agents design screens
   themselves, following the UI the code already has. Yes → the tool

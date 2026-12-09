@@ -26,7 +26,7 @@ echo "# my own" > "$R/.claude/commands/flow-custom.md"
 printf -- '---\nname: mine\ndescription: x\n---\n' > "$R/.claude/skills/mine/SKILL.md"
 out=$("$FLOW/bin/crewlead" init "$R")
 for f in .ai/flow/agents/intake.md .ai/flow/agents/planner.md .ai/flow/agents/implementor.md \
-         .ai/flow/agents/reviewer.md .ai/flow/agents/setup.md .ai/flow/templates/plan.md .ai/flow/guard.sh .ai/flow/VERSION \
+         .ai/flow/agents/reviewer.md .ai/flow/agents/tester.md .ai/flow/agents/setup.md .ai/flow/templates/plan.md .ai/flow/guard.sh .ai/flow/VERSION \
          .ai/project.yml .ai/steering/product.md .ai/steering/tech.md .ai/steering/structure.md AGENTS.md CLAUDE.md \
          .ai/flow/check-drift.sh .ai/business-rules.md .ai/flow/rules.md .agents/skills/issue-plan/SKILL.md .claude/skills/issue-plan/SKILL.md \
          .github/ISSUE_TEMPLATE/feature.yml .github/ISSUE_TEMPLATE/bug.yml .github/workflows/ai-guard.yml; do
@@ -38,7 +38,7 @@ check "AGENTS.md flow part under 1000 words" "[[ \$(awk '/^# Project steering/{e
 check "AGENTS.md points role agents at rules.md" "grep -q '.ai/flow/rules.md' '$R/AGENTS.md'"
 check "rules.md holds the platform commands" "grep -q '^## 11. Platform: GitHub' '$R/.ai/flow/rules.md' || grep -q '^## 11. Platform: unknown' '$R/.ai/flow/rules.md'"
 check "flow scripts keep LF line endings (.ai/flow/.gitattributes)" "grep -qx '* text eol=lf' '$R/.ai/flow/.gitattributes'"
-for k in project-setup issue-new issue-plan change-review whats-next; do
+for k in project-setup issue-new issue-plan change-review change-test whats-next; do
   check "skill $k is linked for Claude" "[[ -L '$R/.claude/skills/$k' && \$(readlink '$R/.claude/skills/$k') == ../../.agents/skills/$k ]]"
 done
 check "own skills are kept" "[[ -f '$R/.claude/skills/mine/SKILL.md' ]]"
@@ -216,6 +216,7 @@ echo '{"scripts":{"lint":"eslint .","typecheck":"tsc --noEmit","test:unit":"vite
 : > "$N/pnpm-lock.yaml"; echo 'it("a",()=>{})' > "$N/src/a.test.ts"; echo x > "$N/src/b.spec.tsx"
 y=$("$DET" "$N")
 check "agents default to claude plans, codex builds" "grep -qx '  implementor: codex' <<<\"\$y\" && grep -qx '  reviewer: claude' <<<\"\$y\""
+check "tester defaults to claude, preview is empty" "grep -q '^  tester: claude' <<<\"\$y\" && grep -q '^  preview: ' <<<\"\$y\""
 check "design defaults to none" "grep -qx 'design: none' <<<\"\$y\""
 check "handoff defaults to auto" "grep -qx 'handoff: auto' <<<\"\$y\""
 check "node: kind and package manager" "grep -q 'kind: node (package.json (pnpm))' <<<\"\$y\""

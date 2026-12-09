@@ -27,6 +27,7 @@ same in an MR description. GitLab issue numbers are the project's `iid`.
 | Comment on it | `gh pr comment` | `glab mr note <mr> --message "$(cat <f>)"` |
 | Mark ready / request a reviewer | `gh pr ready` · `gh pr edit --add-reviewer` | `glab mr update <mr> --ready` · `glab mr update <mr> --reviewer <user>` |
 | Create a label | `gh label create` | `glab label create --name "<name>" --color "#<hex>" --description "<d>"` |
+| Attach an image (the tester's evidence) | an `evidence-assets` branch | `glab api --method POST "projects/:id/uploads" -F "file=@<image>.png"` → paste the returned `.markdown` as it is into the MR note. No branch. Simulated data only. |
 
 **Approvals on GitLab.** The `ai:approved` label works as on GitHub (or the
 project's name for it, e.g. `AI: approved`). A line starting with `/` is a

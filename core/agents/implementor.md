@@ -86,6 +86,11 @@ guard green: that is a person's call (AGENTS.md §6). Still red after 3: comment
 (Done / Stuck on / Decision needed), add `ai:blocked` and remove `ai:in-review`,
 report to the planner, and stop.
 
+Do not take screenshots as evidence of your own work, and do not stop
+because the preview needs a server or data you do not have: the tester
+(AGENTS.md §2) checks the UI on a real page, with the data source the plan
+chose. A plan gap about it goes to the planner like any other (§2).
+
 ## 5. Hand to review
 
 When CI is green, report back:
@@ -94,7 +99,7 @@ When CI is green, report back:
 (Herdr: to the planner pane. Manual: print it and tell the person to run
 `change-review <pr>` in a new session.)
 
-When the reviewer sends findings, fix the ones you are asked to fix as new
+When the tester or the reviewer sends findings, fix the ones you are asked to fix as new
 commits (no history rewriting), reply on each finding with the commit that
-fixed it, and report back the same way. At most 2 review rounds; after that the
-remaining findings go to the person.
+fixed it, and report back the same way. Tester and reviewer rounds are counted together: at most 2 each; after that
+the remaining findings go to the person.

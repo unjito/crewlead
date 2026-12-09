@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+- A **UI tester** step for changes that show on screen: a fresh-context agent
+  (`agents.tester`, default claude) runs the PR's head commit from the issue's
+  worktree, walks each UI acceptance criterion in a browser and reports
+  pass/fail with a screenshot each, as a PR comment. It runs after CI is green
+  and before the reviewer; a FAIL goes back to the implementor, and `ai:ready`
+  needs a tester PASS on the current head commit. New agent file
+  `core/agents/tester.md`, skill `change-test <pr>`, `commands.preview` and
+  `agents.tester` in `.ai/project.yml`.
+- The plan has a `### UI test` section that picks the data source up front
+  (`api-readonly`, `fixtures` or `none`), so the tester is never blocked
+  halfway. Tests never write to a database, never start or stop one, and use
+  simulated data only; screenshots show no real data.
+- Evidence is attached per platform: GitHub (where `gh` cannot attach images)
+  uses the permanent branch `evidence-assets`, one folder per issue; GitLab
+  uses its upload API.
+
 ## 0.5.6
 - The drift check no longer reports `.git/info/exclude` (or any `.git/…`
   path) as missing when it runs inside a git worktree, where `.git` is a

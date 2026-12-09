@@ -22,6 +22,9 @@ Closes #
 <commands run and their result>
 ```
 
+## UI test
+<!-- "n/a" when the plan has no UI test section. Otherwise the tester posts its report as a PR comment; link it here once it exists. -->
+
 ## Risk
 <!-- Protected paths, business rules or decisions touched, and what a reviewer should look at. "None" is fine.
      If behaviour, a decision or the code map changed: which .ai/steering file was updated. -->
@@ -29,5 +32,5 @@ Closes #
 ## Definition of Done
 - [ ] Every AC has a passing test (or a stated manual check)
 - [ ] Bug: the reproduction test failed before the fix
-- [ ] CI green (lint, typecheck, tests, build, guard)
+- [ ] UI test PASS on the head commit (UI plans only)- [ ] CI green (lint, typecheck, tests, build, guard)
 - [ ] Docs / ADRs updated where behaviour or a decision changed

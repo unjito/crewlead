@@ -38,6 +38,16 @@ Callers checked: <!-- tests, fixtures, seeds that use what changes; each one tha
      design: none → what each new screen looks like, and which existing components it reuses.
      With frames → | Frame (link, or "none — designed from <nearest frame>") | State | Built from (component / new) | -->
 
+### UI test
+<!-- Delete when the change has no UI or the project has no commands.preview.
+     A tester (fresh context) then walks every UI criterion in a browser. Decide the data NOW,
+     so the tester is never blocked halfway: -->
+needed: yes
+data: api-readonly | fixtures | none   <!-- api-readonly = the real local API, GET only (name how to start it); fixtures = /api/* intercepted in the browser with fake JSON; none -->
+start: <how the data source and the preview start, e.g. `pnpm dev --port $PORT`; the API at :8787 if used>
+states: <viewport(s) and states to see: empty, loading, error, …>
+Tests never write to a database and never start or stop one (Supabase included); screenshots show no real data.
+
 ### Steps
 - [ ] 1. Write the failing test(s) for AC-1 in `…` (bug: reproduce it first)
 - [ ] 2. In `src/…`, change `functionName` to …

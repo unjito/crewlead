@@ -97,6 +97,12 @@ top). Rules:
   (the app, module or folder; one line per part when it spans several). When
   `test_local` joins several parts (`(cd backend && …) && (cd web && …)`),
   keep only the parts the change touches.
+- **UI test section** when the change shows on screen and `commands.preview` is
+  set (rules.md §2, Tester): say `needed: yes` and pick the data source now —
+  `api-readonly`, `fixtures` or `none` — with how it starts. If it needs a
+  server or data that may not be there, say how the tester gets it without a
+  write (fixtures are the fallback), and if you cannot decide, ask the person
+  in this plan's comment before `/go`, not mid-build. No UI → leave the section out.
 - Keep it as small as the issue allows. No refactors the issue did not ask for.
 
 **Before you post, check both, and fix the plan where one fails:**
@@ -203,9 +209,18 @@ Every report points at the issue or the PR; read it there before you act.
 
 | Report | You do |
 |---|---|
-| "PR #<pr> is green and ready for review", or "review findings fixed" | Start a review (below). Never review it yourself: you wrote the plan. |
+| "PR #<pr> is green and ready for review", or "review findings fixed" | A UI plan (`### UI test`, `needed: yes`): start the tester first (below). Otherwise start a review. Never test or review it yourself: you wrote the plan. |
+| Tester: PASS / FAIL / PLAN GAP | PASS: start a review. FAIL: tell the implementor to fix the failing criteria, then test the new head commit again. PLAN GAP: §6 Re-planning, or `ai:blocked` with the one decision the person must make. |
 | "Plan step <k> cannot be followed" | §6 Re-planning. |
 | A stop (`ai:blocked`) for something only a person can answer | Nothing: tell the person what the issue asks. |
+
+**Start the tester** (UI plans only) from a fresh context, by the agent named
+`agents.tester` (claude if unset), every round anew: `herdr agent start
+test-<pr>-<k> --kind <agents.tester> …`, handoff `Run change-test <pr> for PR
+#<pr> (issue #<n>). Report back as rules.md §2 Handoffs says.` One more agent
+for this issue, and only for UI work. `ai:ready` needs the reviewer's PASS and,
+for a UI plan, a tester PASS on the PR's current head commit; a later commit
+makes the earlier test stale.
 
 **Start a review** from a fresh context, by the agent named `agents.reviewer`
 (claude if unset), every round anew — never a session that saw an earlier
