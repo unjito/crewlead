@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.7
+- The tester picks a free port and exports `PORT` before it runs
+  `commands.preview`, so a command like `npm run dev -- --port $PORT
+  --strictPort` starts.
 - A **UI tester** step for changes that show on screen: a fresh-context agent
   (`agents.tester`, default claude) runs the PR's head commit from the issue's
   worktree, walks each UI acceptance criterion in a browser and reports
