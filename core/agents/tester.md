@@ -27,7 +27,15 @@ Note its sha: the report is about that commit only.
 
 Start the preview the way the plan's **UI test** section says (the project's
 `commands.preview` unless the plan names another), in the worktree, on a free
-port. Stop it when you finish. Where the data comes from is the plan's
+port. Pick the port yourself and export it first, because the command reads
+it as `$PORT` (and may use `--strictPort`, which fails if the port is taken):
+
+```bash
+export PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("",0)); print(s.getsockname()[1]); s.close()')
+```
+
+Run the command in the background, wait until `http://localhost:$PORT`
+answers, and open that URL. Stop the server when you finish. Where the data comes from is the plan's
 decision, never yours:
 
 | `data:` in the plan | What you may do |

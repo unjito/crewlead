@@ -394,6 +394,41 @@ for f in AGENTS.md lib/AGENTS.md CLAUDE.md .agents/skills/x/SKILL.md .cursor/rul
   gitc -C "$G" reset -q --hard HEAD~1
 done
 
+
+echo "guard.sh: ready needs a verdict"
+GB="$TMP/gbin"; mkdir -p "$GB"
+cat > "$GB/gh" <<'STUB'
+#!/bin/sh
+# prints what `gh api ... --jq` would: base64 comment bodies, or the PR body
+case "$*" in
+  *pulls/7*) cat "$GH_FIX/body" ;;
+  *issues/7/comments*) cat "$GH_FIX/pr_comments" 2>/dev/null ;;
+  *issues/12/comments*) cat "$GH_FIX/issue_comments" 2>/dev/null ;;
+esac
+STUB
+chmod +x "$GB/gh"; GH_FIX="$TMP/ghfix"; mkdir -p "$GH_FIX"
+b64() { printf '%s' "$1" | base64 | tr -d '\n'; echo; }
+HEAD7=$(git -C "$G" rev-parse HEAD | cut -c1-7)
+ready_guard() { : > "$GH_FIX/pr_comments"; for c in "$@"; do b64 "$c" >> "$GH_FIX/pr_comments"; done
+  (cd "$G" && PATH="$GB:$PATH" GH_FIX="$GH_FIX" GITHUB_REPOSITORY=o/r PR_NUMBER=7 PR_HEAD_REF="${REF:-ai/12-x}" PR_DRAFT="${DRAFT:-false}" \
+     BASE_SHA="$B" HEAD_SHA=HEAD bash "$FLOW/core/guard/guard.sh" >"$TMP/log" 2>&1); }
+echo "Closes #12" > "$GH_FIX/body"; : > "$GH_FIX/issue_comments"
+REVOK="<!-- crewlead:review round=1 sha=$HEAD7 -->
+**Verdict:** PASS — fine"
+if DRAFT=true ready_guard; then ok "a draft PR needs no verdict"; else bad "a draft PR needs no verdict"; fi
+if REF=feature/x ready_guard; then ok "a non-flow branch is not checked"; else bad "a non-flow branch is not checked"; fi
+if ready_guard; then bad "ready PR without a review fails"; else ok "ready PR without a review fails"; fi
+if ready_guard "$REVOK"; then ok "ready PR with a PASS for its head passes"; else bad "ready PR with a PASS for its head passes"; fi
+if ready_guard "<!-- crewlead:review round=1 sha=0000000 -->
+**Verdict:** PASS — old"; then bad "a PASS for an older commit fails"; else ok "a PASS for an older commit fails"; fi
+if ready_guard "$REVOK" "<!-- crewlead:review round=2 sha=$HEAD7 -->
+**Verdict:** CHANGES REQUESTED — x"; then bad "the latest verdict counts"; else ok "the latest verdict counts"; fi
+b64 "<!-- crewlead:plan -->
+needed: yes" > "$GH_FIX/issue_comments"
+if ready_guard "$REVOK"; then bad "UI plan without a tester PASS fails"; else ok "UI plan without a tester PASS fails"; fi
+if ready_guard "$REVOK" "<!-- crewlead:test round=1 sha=$HEAD7 -->
+**Result:** PASS"; then ok "UI plan with reviewer and tester PASS passes"; else bad "UI plan with reviewer and tester PASS passes"; fi
+
 echo "guard.sh: python skips"
 PY=$(new_repo pyskip); mkdir -p "$PY/.ai" "$PY/t"
 printf "test_globs:\n  - '*test_*.py'\ntest_case_regex: '^[[:space:]]*def test_'\n" > "$PY/.ai/project.yml"

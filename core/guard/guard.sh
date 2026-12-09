@@ -13,6 +13,13 @@
 #   1. A committed file under immutable_paths changed        [allow-immutable-edit]
 #   2. Added lines in test files skip or focus a test         [allow-test-skip]
 #   3. The number of test cases went down                     [allow-test-removal]
+#   4. An `ai/*` PR is not a draft but has no PASS for its head commit  [none]
+#      (set PR_NUMBER, PR_HEAD_REF, PR_DRAFT; needs `gh` and GH_TOKEN). The
+#      reviewer's `<!-- crewlead:review … sha=<sha7> -->` comment must say
+#      `**Verdict:** PASS` for the PR's current head, and for a UI plan the
+#      tester's `<!-- crewlead:test … sha=<sha7> -->` must say `**Result:** PASS`.
+#      GitHub Free has no branch protection, so this makes the check red beside
+#      the merge button instead of blocking it.
 # Soft signal: protected_paths touched → needs_lead_review=true in $GITHUB_OUTPUT.
 set -euo pipefail
 
@@ -104,6 +111,40 @@ $added"
   echo "Test cases: base=$base_n head=$head_n"
   if (( head_n < base_n )); then
     fail allow-test-removal "Test cases went down from $base_n to $head_n"
+  fi
+fi
+
+# 4. A PR that is ready for review needs a verdict for its head commit.
+# Only the flow's own branches (ai/*) are checked; a draft is always fine.
+if [[ "${PR_HEAD_REF:-}" == ai/* && "${PR_DRAFT:-}" == "false" && -n "${PR_NUMBER:-}" ]]; then
+  repo="${GITHUB_REPOSITORY:-}"
+  head7=$(git rev-parse --short=7 "$HEAD_SHA")
+  # Comments from people with write access only: on a public repository anyone can comment.
+  # Prints the latest one (any round) whose text matches the regex.
+  latest() {   # <issue-or-pr number> <regex>
+    local last="" b d
+    while IFS= read -r b; do
+      d=$(printf '%s' "$b" | base64 --decode 2>/dev/null || true)
+      if grep -qE -- "$2" <<<"$d"; then last="$d"; fi
+    done < <(gh api --paginate "repos/$repo/issues/$1/comments" \
+      --jq '.[] | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR")) | .body | @base64')
+    printf '%s' "$last"
+  }
+  not_ready() { echo "::error::This PR is not a draft but $* — mark it a draft again ('gh pr ready $PR_NUMBER --undo'); only the reviewer marks it ready, after a PASS."; failed=1; }
+  rev=$(latest "$PR_NUMBER" '<!-- (crewlead|ai-dev-flow):review')
+  if ! grep -qE "<!-- (crewlead|ai-dev-flow):review[^>]*sha=$head7" <<<"$rev" || ! grep -q '^\*\*Verdict:\*\* PASS' <<<"$rev"; then
+    not_ready "the reviewer has not passed its head commit $head7"
+  else
+    body=$(gh api "repos/$repo/pulls/$PR_NUMBER" --jq '.body // ""')
+    issue=$(grep -ioE 'closes #[0-9]+' <<<"$body" | head -1 | grep -oE '[0-9]+' || true)
+    plan=""
+    [[ -n "$issue" ]] && plan=$(latest "$issue" '<!-- (crewlead|ai-dev-flow):plan')
+    if grep -qE '^needed:[[:space:]]*yes' <<<"$plan"; then
+      tst=$(latest "$PR_NUMBER" '<!-- (crewlead|ai-dev-flow):test')
+      if ! grep -qE "<!-- (crewlead|ai-dev-flow):test[^>]*sha=$head7" <<<"$tst" || ! grep -q '^\*\*Result:\*\* PASS' <<<"$tst"; then
+        not_ready "the plan needs a UI test and the tester has not passed its head commit $head7"
+      fi
+    fi
   fi
 fi
 

@@ -65,7 +65,13 @@ Run every command in the plan's **Verify** section. All must pass.
 git push -u origin ai/<n>-<slug>       # never the default branch, never --force
 gh pr create --draft --title "<issue title> (#<n>)" --body-file pr.md
 gh issue edit <n> --add-label ai:in-review --remove-label ai:implementing
+gh pr view --json isDraft -q .isDraft  # must print true; if not: gh pr ready <pr> --undo
 ```
+
+The PR stays a **draft** until the reviewer passes it. Never run `gh pr ready`
+yourself, and when you push more commits to a PR that is already ready, make it
+a draft again first (`gh pr ready <pr> --undo`): the guard fails a ready PR
+without a PASS for its head commit.
 
 Write the PR description and every stop comment in the project's `language`
 (AGENTS.md, top). `pr.md` follows `.github/pull_request_template.md`: `Closes #<n>`, the approval

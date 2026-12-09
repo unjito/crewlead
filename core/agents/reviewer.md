@@ -83,13 +83,15 @@ Skip style nits that lint does not enforce.
 
 ## 3. Verdict
 
-Post one PR comment (not an approval), in the project's `language` (AGENTS.md,
+`<sha7>` is the first 7 characters of the PR's head commit you reviewed
+(`gh pr view <pr> --json headRefOid -q .headRefOid`). A new commit makes the
+verdict stale. Post one PR comment (not an approval), in the project's `language` (AGENTS.md,
 top). A person should get the point in under a minute: above `<details>`,
 keep it to about 15 lines. Every must-fix, including a missing approval, is a
 row in the table, never only inside `<details>`.
 
 ```markdown
-<!-- crewlead:review round=<k> -->
+<!-- crewlead:review round=<k> sha=<sha7> -->
 **Verdict:** PASS | CHANGES REQUESTED — <one line: why>
 
 **For you:** <only what a person must decide or do, 1–5 one-line bullets
@@ -127,8 +129,13 @@ PR body or what CI already shows.
 - **Round 3 would be needed:** stop the loop; label the issue `ai:blocked`
   (removing `ai:in-review`) and leave the remaining findings for the person.
 - **PASS** (a UI plan only with the tester's PASS on this head commit): `gh issue edit <issue> --add-label ai:ready --remove-label ai:in-review`,
-  mark the PR ready (`gh pr ready <pr>`), and tell the person it is waiting for
-  their check and merge. Never merge.
+  mark the PR ready (`gh pr ready <pr>`) **after** the verdict comment is
+  posted (the guard reads it), and tell the person it is waiting for their
+  check and merge. Never merge. If the PR was already ready, `gh pr ready`
+  does nothing: re-run the guard instead (`gh run rerun $(gh run list
+  --workflow ai-guard.yml --branch <head-branch> --limit 1 --json databaseId
+  -q '.[0].databaseId')`).
+- **CHANGES REQUESTED:** make the PR a draft if it is ready (`gh pr ready <pr> --undo`).
 - **PASS on a protected path:** as above, and request the review of the people
   who may approve it (rules.md §4 Approvals: `approvers` minus the PR's author
   and the issue's author; with `solo: true`, the one approver, even if the
