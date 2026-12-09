@@ -76,6 +76,7 @@ programs. crewlead is a way of working, not a library.
 You: "I need X" ─► Intake writes the issue ─► you say yes
                    Planner reads the code, posts a plan ─► you add ai:approved ¹
                    Implementor builds it with tests ─► draft PR ─► CI + guard
+                   Tester, fresh context (UI changes only) ─► fails? back to the implementor
                    Reviewer, fresh context ─► changes? back to the implementor ²
                    ─► you merge
 Any agent stuck ─► ai:blocked + a question on the issue ─► you answer ─► it carries on
@@ -143,6 +144,7 @@ so Claude Code, Codex and Cursor all run the same ones (`.ai/flow/rules.md` §10
 | `issue-new <request>` | Talk a request into a ready issue |
 | `issue-plan <n> [go]` | Plan issue `n`, hand it to the implementor |
 | `change-review <pr>` | Fresh-context review of a draft PR |
+| `change-test <pr>` | Fresh-context UI test of a draft PR in a real browser (UI changes only) |
 | `whats-next` | What is waiting, and on whom |
 
 **Scoped local tests.** `commands.test_local` may carry a placeholder, e.g.

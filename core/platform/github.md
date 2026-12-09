@@ -24,6 +24,7 @@ for `gh` and apply as they are. A change request is a **pull request (PR)**.
 | Comment on it | `gh pr comment <pr> --body-file <f>` |
 | Mark ready / request a reviewer | `gh pr ready <pr>` · `gh pr edit <pr> --add-reviewer <user>` |
 | Create a label | `gh label create "<name>" --color <hex> --description "<d>"` |
+| Attach an image (the tester's evidence) | `gh` cannot. Push it to the permanent branch `evidence-assets`, folder `<issue>/`, and embed `![AC-1](https://github.com/<owner>/<repo>/blob/evidence-assets/<issue>/<file>.png?raw=true)` in the PR comment (tester agent §4). Simulated data only. |
 
 Templates: `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`.
 Guard: `.github/workflows/ai-guard.yml` (re-runs when a label changes).

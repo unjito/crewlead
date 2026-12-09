@@ -42,6 +42,7 @@ there.
 | Intake (SA/PM) | `agents.planner` (claude) | Turns a request into an issue that meets the Definition of Ready, by talking with a person | Writes code; creates an issue without the person's approval |
 | Planner | `agents.planner` (claude) | Researches the code, writes the implementation plan, hands off | Writes production code |
 | Implementor | `agents.implementor` (codex) | Builds exactly the plan, with tests, opens a draft PR | Improvises beyond the plan; merges |
+| Tester | `agents.tester` (claude), fresh context; **UI changes only** | Runs the change in the issue's worktree, walks each UI acceptance criterion in a browser on the data source the plan chose, reports pass/fail with a screenshot each, in the PR | Fixes code; writes to a database; starts or stops one (Supabase included); uses real customer data |
 | Reviewer | `agents.reviewer` (claude), fresh context | Checks the PR against the plan, the acceptance criteria and these rules | Approves or merges; fixes code itself |
 | CI | GitHub Actions / GitLab CI | Decides pass/fail | — |
 | Lead / PM / QA | A person | Approves issues and plans, merges | — |
@@ -49,9 +50,26 @@ there.
 **Who plays which role** is `agents` in `.ai/project.yml`, by Herdr's agent
 names (`claude`, `codex`, `cursor`, `gemini`, …). One agent may play every
 role, but never in the same session: each role starts its own. The reviewer
-always starts from a fresh context, never the session that built the change;
+and the tester always start from a fresh context, never the session that built the change;
 where the project has more than one agent, a different one from the
 implementor catches more.
+
+### UI testing
+
+A plan for a change that shows on screen has a `### UI test` section
+(`needed: yes`, `data:`, `start:`) when `commands.preview` is set in
+`.ai/project.yml`. The planner decides the data source then, so nothing blocks
+halfway: `api-readonly` (the real local API, read requests only), `fixtures`
+(`/api/*` intercepted in the browser with fake JSON) or `none`. The tester runs
+after the implementor's PR is green and before the reviewer, on the PR's head
+commit. Its report is a PR comment `<!-- crewlead:test round=<k> sha=<sha7> -->`
+with pass/fail per criterion; screenshots are attached as §11 says for the
+platform (GitHub: the permanent branch `evidence-assets`, folder `<issue>/`,
+images only; GitLab: its upload API), and the issue gets only a link.
+Tests and screenshots use **simulated data only** (PDPA): never a real
+customer's record. A FAIL goes to the implementor to fix, never fixed by the
+tester. `ai:ready` needs the tester's PASS on the current head commit. Test
+rounds and review rounds are counted separately, at most 2 each (§7).
 
 ### Handoffs
 
@@ -184,6 +202,7 @@ A criterion that cannot be tested automatically says how a person verifies it.
 - A bug fix has a test that failed before the fix and passes after it.
 - CI is green: lint, typecheck, all tests, build, guard.
 - The reviewer's findings are fixed or explicitly handed to the person.
+- A change with a UI test section has a tester PASS on the PR's head commit.
 - Docs/ADRs updated where behaviour or a decision changed, and the steering
   file that summarises them updated in the same PR. A new or changed business
   rule is written into the rules file, with its ID, in the same PR.
@@ -302,7 +321,7 @@ tool finds them differently:
 | Cursor | `AGENTS.md` (root and nested) | `.agents/skills/`, `.claude/skills/` | `/issue-plan 12` | A new chat running `change-review` |
 | Any other agent | `AGENTS.md` | Read `.agents/skills/<name>/SKILL.md` and follow it | Ask it to | A new session |
 
-The skills (`project-setup`, `issue-new`, `issue-plan`, `change-review`, `whats-next`) live once, in `.agents/skills/`; `.claude/skills/` links to
+The skills (`project-setup`, `issue-new`, `issue-plan`, `change-review`, `change-test`, `whats-next`) live once, in `.agents/skills/`; `.claude/skills/` links to
 them (or is the same folder). Enforcement does not depend on the tool: the pre-push hook and
 the CI guard apply to every agent and every person. Claude Code additionally
 gets deny rules in `.claude/settings.json`.

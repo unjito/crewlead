@@ -68,6 +68,12 @@ If CI is not green yet, say so and stop: review a green PR only.
    screens reuse existing components; list the look-and-feel choices for the
    person. A missing design is never a finding by itself.
 
+10. **UI test** (rules.md §2, Tester). A plan with `### UI test` →
+    `needed: yes` needs a latest `<!-- crewlead:test … -->` comment that
+    says PASS **for the PR's current head commit**. Missing, FAIL or stale →
+    **must-fix**; do not test the UI yourself. Do not open the images (binary files); the
+    tester's report states they hold no real data.
+
 **Binary and data files** (images, `*.xlsx`, `*.csv`, `*.pdf`, database dumps):
 do not open or diff them. Check only that each one belongs in the PR. A file
 that may hold real records or personal data (exports, citizen IDs, customer
@@ -99,6 +105,7 @@ row in the table, never only inside `<details>`.
 - **AC:** AC-1 ✅ `test file › name` · AC-2 ❌ no test asserts … (one line each)
 - **Approval:** A3, none needed | <comment URL> by <login> ✅ | missing or not allowed ❌
 - **Protected paths / rules / decisions:** none touched | <what> · PR approval needed from: <logins>
+- **UI test:** n/a | PASS at <sha7> ✅ | missing, FAIL or stale ❌
 - **Steering:** up to date | <file> needs …
 
 </details>
@@ -119,7 +126,7 @@ PR body or what CI already shows.
   and tell the person to paste it to the implementor in the issue's worktree.
 - **Round 3 would be needed:** stop the loop; label the issue `ai:blocked`
   (removing `ai:in-review`) and leave the remaining findings for the person.
-- **PASS:** `gh issue edit <issue> --add-label ai:ready --remove-label ai:in-review`,
+- **PASS** (a UI plan only with the tester's PASS on this head commit): `gh issue edit <issue> --add-label ai:ready --remove-label ai:in-review`,
   mark the PR ready (`gh pr ready <pr>`), and tell the person it is waiting for
   their check and merge. Never merge.
 - **PASS on a protected path:** as above, and request the review of the people

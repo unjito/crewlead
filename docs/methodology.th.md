@@ -49,10 +49,11 @@
 | Intake (SA/PM) | `agents.planner` (ค่าตั้งต้น Claude) | `issue-new` บนเครื่อง |
 | Planner | `agents.planner` (ค่าตั้งต้น Claude) | `issue-plan <n>` |
 | Implementor | `agents.implementor` (ค่าตั้งต้น **Codex**) | session ของตัวเองใน worktree ของ issue นั้น |
+| Tester | `agents.tester` (ค่าตั้งต้น Claude) เริ่ม context ใหม่เสมอ **เฉพาะงานที่แก้ UI** | `change-test <pr>` |
 | Reviewer | `agents.reviewer` (ค่าตั้งต้น Claude) เริ่ม context ใหม่เสมอ (Claude ใช้ subagent, Cursor/Codex เปิดแชตใหม่) | `change-review <pr>` |
 | Tester | CI | GitHub Actions |
 
-**ใช้ได้ทุก agent**: กฎอยู่ใน `AGENTS.md` และ skill (`project-setup`, `issue-new`, `issue-plan`, `change-review`, `whats-next`) อยู่ที่ `.agents/skills/` ที่เดียว
+**ใช้ได้ทุก agent**: กฎอยู่ใน `AGENTS.md` และ skill (`project-setup`, `issue-new`, `issue-plan`, `change-review`, `change-test`, `whats-next`) อยู่ที่ `.agents/skills/` ที่เดียว
 ส่วน `.claude/skills/` เป็น link ไปที่เดียวกัน Claude Code เรียกด้วย `/issue-plan 12`,
 Cursor ใช้ `/issue-plan 12`, Codex ใช้ `$issue-plan 12` (ตารางเต็มอยู่ใน `AGENTS.md` §10)
 
@@ -75,6 +76,7 @@ Cursor ใช้ `/issue-plan 12`, Codex ใช้ `$issue-plan 12` (ตาร�
              แผนผิด → หยุดแล้วรายงาน planner (ห้ามเดาเอง) → Plan v2
              → draft PR (Closes #n) → ai:in-review
 ④ VERIFY     CI + guard (บังคับ) · CI ไม่ผ่าน → implementor แก้ ≤3 รอบ → ไม่ไหว → ai:blocked
+④½ UI TEST   Tester (context ใหม่, เฉพาะงาน UI): เปิดหน้าเว็บจริงจาก worktree ทดสอบทุก AC ที่เห็นบนจอ รายงาน pass/fail + screenshot ใน PR (GitHub: รูปอยู่ branch ถาวร `evidence-assets` โฟลเดอร์ `<n>/`; GitLab: ใช้ upload API) ข้อมูลมาจากที่ plan เลือกไว้ตั้งแต่แรก (API อ่านอย่างเดียว / fixtures / ไม่ใช้) ห้ามเขียน DB ห้ามเริ่ม-หยุด Supabase ห้ามมีข้อมูลจริงในรูป; FAIL = ส่งให้ implementor แก้ ไม่แก้เอง; `ai:ready` ต้องมี tester PASS บน commit ล่าสุด
 ⑤ REVIEW     Reviewer (context ใหม่): ครบ AC? ตรงแผน? เทสต์ไม่ถูกทำให้อ่อนลง? ปลอดภัย?
              มีปัญหา → implementor แก้ ≤2 รอบ · ผ่าน → ai:ready
 ⑥ ACCEPT     คุณลองใช้ (main checkout แบบ detached หรือ worktree ของมัน) แล้ว merge → issue ปิดเอง
