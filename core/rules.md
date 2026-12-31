@@ -255,10 +255,11 @@ answered on it) removes `ai:blocked` in the step that sets the next state.
 ### Worktree lifecycle
 
 The issue's worktree lives from planning until its PR is **merged or
-closed**, then it is removed. Merging stays a person's job; removing the
-worktree is the person's too, or an agent's once the person says so.
-`whats-next` lists the ones that are safe to remove, with the commands, and
-never removes anything itself.
+closed**, then it is removed. Merging stays a person's job. When the person
+allows it (project steering), the AI crew's dispatcher removes the worktree
+automatically once it passes *Safe to remove*. A person may still remove it
+by hand, or ask an agent to. `whats-next` lists only what is left, with the
+reason, and never removes anything itself.
 
 **Safe to remove** only when all of these hold (§11: *Change request for a
 branch*, *Its state and head commit*):
@@ -274,8 +275,14 @@ Then, from the main checkout:
 ```bash
 [ -L <worktree>/node_modules ] && rm <worktree>/node_modules   # the link only; git counts it as untracked
 git worktree remove <worktree>        # never --force: it refuses when something is left
-git branch -d ai/<n>-<slug>           # "not fully merged" after a squash merge: -D, since the tip is the PR's head
+git branch -d ai/<n>-<slug>           # merged PR only
 ```
+
+- **PR closed without a merge:** remove the worktree, **keep the branch** (it
+  may be the only local copy of work that is nowhere on the default branch).
+- `git branch -D` only when the PR was **merged** and the branch tip is the
+  PR's head commit: after a squash merge `-d` says "not fully merged".
+- Never `--force` on `git worktree remove`.
 
 **Testing a PR before merge** is the person's job, done in one of two ways.
 
