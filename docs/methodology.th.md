@@ -80,7 +80,7 @@ Cursor ใช้ `/issue-plan 12`, Codex ใช้ `$issue-plan 12` (ตาร�
 ⑤ REVIEW     Reviewer (context ใหม่): ครบ AC? ตรงแผน? เทสต์ไม่ถูกทำให้อ่อนลง? ปลอดภัย?
              มีปัญหา → implementor แก้ ≤2 รอบ · ผ่าน → ai:ready
 ⑥ ACCEPT     คุณลองใช้ (main checkout แบบ detached หรือ worktree ของมัน) แล้ว merge → issue ปิดเอง
-             → /whats-next บอกว่า worktree ไหนลบได้แล้ว
+             → ลบ worktree (คุณเอง หรือ dispatcher ที่คุณอนุญาต) ส่วน /whats-next บอกว่าอันไหนยังค้างและเพราะอะไร
 ⑦ LEARN      PR ไหนพลาด → เพิ่มกฎใน steering หรือ guard
 ```
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.8
+- **Worktrees no longer wait for a person** (merged worktrees piled up in
+  `.worktrees/`). rules.md §9: when the project steering allows it, the AI
+  crew's dispatcher removes a worktree once it passes *Safe to remove*; a
+  person may still do it by hand. The dispatcher is not part of crewlead.
+- A PR closed without a merge: the worktree goes, the branch stays.
+  `git branch -D` only when the PR was merged and the branch tip is its head.
+- `whats-next` lists only the worktrees left behind, and why.
+- The `tech.md` steering template says where to record that permission.
+
 ## 0.5.7
 - **A ready PR needs a verdict.** GitHub Free has no branch protection, and a
   `ai:*` label does not stop a merge, so the only gate was the PR being a draft.

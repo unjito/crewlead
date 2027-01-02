@@ -24,9 +24,9 @@ Report in the person's language, in this order:
 1. **Needs you**: `ai:blocked` (with the question), `ai:awaiting-approval` without `ai:approved` (plan to check, approve with the `ai:approved` label or a `/go` comment on the issue; with `needs-lead-review`, name the `approvers` who may), `ai:ready` (check and merge), owner/ops tasks.
 2. **AI working**: approved and waiting for the planner to hand off (`ai:approved`: run `issue-plan <n>`), implementing / in review, with PR and CI state.
 3. **Queued**: `ai`.
-4. **Loose ends**: worktrees whose PR is merged or closed.
-   - **Safe to remove**: each with its path, branch, PR and the commands from rules.md §9 (unlink a symlinked `node_modules`, `git worktree remove`, `git branch -d`, or `-D` after a squash merge), ready to paste in the main checkout.
+4. **Loose ends**: worktrees whose PR is merged or closed and that are still here (where the project steering allows it, the AI crew's dispatcher removes the safe ones itself, so what is left needs a look). Say for each why it is left.
+   - **Safe to remove** but still here: each with its path, branch, PR, the reason (for example no dispatcher or no permission in the steering, not reached yet, or an agent still open in the folder; say "unknown" if you cannot tell) and the commands from rules.md §9 (unlink a symlinked `node_modules`, `git worktree remove`; for a merged PR also `git branch -d`, or `-D` after a squash merge; for a PR closed without a merge the branch stays), ready to paste in the main checkout.
    - **Not safe yet**: PR merged or closed but uncommitted changes or commits the PR does not have; say which, and that a person decides.
-   - Local `ai/*` branches without a worktree whose PR is merged or closed: `git branch -d` (or `-D` as above).
+   - Local `ai/*` branches without a worktree whose PR is merged: `git branch -d` (`-D` only when the branch tip is the PR's head commit). Closed without a merge: the branch stays.
 
 Change nothing: never remove a worktree or branch yourself. If the person then asks you to remove the ones listed as safe, check each again just before (it may have changed) and run the commands; never `--force`.

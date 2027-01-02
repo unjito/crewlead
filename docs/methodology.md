@@ -79,7 +79,7 @@ is just a short message saying "look here". Set it with `handoff` in `.ai/projec
 ⑤ REVIEW     Reviewer (fresh context): all AC met? matches the plan? tests not weakened? safe?
              Problems → implementor fixes, ≤2 rounds · passes → ai:ready
 ⑥ ACCEPT     You try it out (main checkout, detached; or its worktree) and merge → the issue closes itself
-             → /whats-next lists the worktree as safe to remove
+             → the worktree is removed (by you, or by a crew dispatcher you allow); /whats-next lists any left
 ⑦ LEARN      A PR went wrong → add a rule to steering or the guard
 ```
 
